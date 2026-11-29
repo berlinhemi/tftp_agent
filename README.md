@@ -9,9 +9,9 @@
   This tool implements client functionality in a client-server application. 
   Any TFTP server can act as server side of the application.
 ## ✨ Key features
-- receive shell commands from tftp server
-- execute commands
-- send results to tftp server
+- receive packed commands (as files) from tftp server
+- execute commands on client
+- send packed results back to tftp server
 
 ## 📦 Dependencies
 openssl >= 3.0.0
@@ -43,6 +43,13 @@ cmake --preset conan-debug  .. -DENABLE_COVERAGE=ON
 cd Debug && make
 ```
 
+## 🚀 How to use 
+1. choose any tftd server (e.g. tftpd-hpa)
+2. build and install Agent on some linux-based client
+3. prepare some tasks with PackerUtil
+4. place tasks as files on tftd server 
+4. run Agent
+5. unpack results that have arrived on tftd server 
 
 ## 🧰 Utilities
 The project ships with two helper utilities for preparing tasks and inspecting results locally.
@@ -55,7 +62,7 @@ Packs (compresses + encrypts) a local command file into a format the agent can c
  
 Required:
   --key <key>            Encryption key (same as agent's key)
-  --input <file>         Local file with command to pack
+  --input <file>         Local file with command to pack (some shell command, like `dir /etc`)
   --output <file>        Write packed data to this file
 
 Options:
@@ -94,7 +101,6 @@ cd Debug && make coverage
 
 ### 📝 TODO: 
  - add Inctance id for output name
- - add packer-Util
  - check for same commands [?]
 ~ add doxygen doc-strings
 
