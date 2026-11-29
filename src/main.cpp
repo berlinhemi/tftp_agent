@@ -8,6 +8,7 @@
 #include <chrono>
 #include <format>
 #include <sstream>
+#include <string>
 
 #include "easylogging++.h"
 #include "easylogging++.cc"
@@ -18,13 +19,13 @@ INITIALIZE_EASYLOGGINGPP
 static void ShowHelp(const std::string program_name)
 {
     std::cout << format("\nTFTP Agent\n"
-        "Usage:   {0} -h HOST -a ACTION [-f FNAME] \n"  
-        "\t-h: hostname\n"
-        "\t-a: action\n"
-        "\t-f: filename (optional). Default filename for GET is 'input', for PUT is 'output'\n"
+        "Usage:   {0} -h HOST -t timeout [-f FNAME] \n"  
+        "\t-h: hostname. TFTP server with tasks\n"
+        "\t-t: timeout (optional). Max time for task execution in seconds. Default 600 sec (10 min)"
+        "\t-f: filename (optional). Default filename for getting tasks is 'input'\n"
         "Examples:\n"
-        "\t{0} -h 192.168.1.104 -a get \n"
-        "\t{0} -h server.com -a put -f result\n"
+        "\t{0} -h 192.168.1.104 -f command.dat   \n"
+        "\t{0} -h server.com -t 100\n"
         , program_name);
     
 }
@@ -54,43 +55,29 @@ int main(int argc, char **argv)
         LOG(ERROR) << "Option -h not found";
         return -1;
     }
-    if(!arg_parser.cmdOptionExists("-a")){
-        LOG(ERROR) << "Option -a not found";
-        return -1;
-    }
-
+    
     const uint16_t port = 69;
     std::string host = arg_parser.getCmdOption("-h");
-    std::string action = arg_parser.getCmdOption("-a");
-    TFTPClient::RequestType request_type;
-
-    if(action == "get"){
-        request_type = TFTPClient::RequestType::GET;
-    }
-    else if (action == "put"){
-        request_type = TFTPClient::RequestType::PUT;
-    }
-    else{
-        LOG(ERROR) << "Unknow action";
-        return -1;
-    }
 
     std::string fname;
-    if(arg_parser.cmdOptionExists("-f"))
-    {
+    
+    if(arg_parser.cmdOptionExists("-f")){
         fname = arg_parser.getCmdOption("-f");
     }
-    else
-    {
-        LOG(INFO) << "Using default file name";
-        fname = (action == "get") ?
-         TFTPClient::GetDownloadedDefaultFName() 
-         : TFTPClient::GetUploadedUniqueFName();
+    else{
+        LOG(INFO) << "Using default command file name to download: " << TFTPClient::GetDownloadedDefaultFName();
+    }
+
+    int timeout = 0;
+    if(arg_parser.cmdOptionExists("-t")){
+        timeout = std::stoi(arg_parser.getCmdOption("-t"));
     }
     
     LOG(INFO) << std::format("Start TFTP Client {}:{}", host.c_str(), port);
 
-    Agent agent(host, "secret");
+    Agent agent(host, "secret", timeout);
+
+    // may be add DoIteration cycle. But what do with same command name (input)
     agent.DoIteration();
     
     return 0;

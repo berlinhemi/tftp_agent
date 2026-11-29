@@ -16,9 +16,14 @@ std::string ToLower(const std::string& str) {
     return result;
 }
 
-CommandResult Executor::Execute(const std::string& command, int timeoutSeconds)
-{
+
+
+CommandResult Executor::Execute(const std::string& command, int timeoutSeconds){
     CommandResult result;
+    if(timeoutSeconds <= 0 ){
+        result.exitCode = ExecStatus::InvalidTimeout;
+        return result;
+    }
     
     // Protection against empty command
     if (command.empty()) {

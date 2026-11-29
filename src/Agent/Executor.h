@@ -26,6 +26,7 @@ enum class ExecStatus {
     ChildSignaled = 204,
     ChildStopped = 205,
     Timeout = 206,
+    InvalidTimeout = 207,
     
     // General errors
     UnknownError = 300
@@ -43,15 +44,17 @@ public:
     /**
      * Execute shell command with timeout.
      * @param command Shell command to execute
-     * @param timeoutSeconds Max execution time (default: 600)
+     * @param timeoutSeconds Max execution time 
      * @return CommandResult with output and exit status
      */
-    static CommandResult Execute(const std::string& command,  int timeoutSeconds = 600); 
+    static CommandResult Execute(const std::string& command,  int timeoutSeconds ); 
     
     /**
      * Get human-readable description for status code.
      */
     static std::string ErrorDescription(ExecStatus execStatus);
+
+
 };
 
 

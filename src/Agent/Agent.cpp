@@ -6,14 +6,19 @@
 #include <format>
 
 
-Agent::Agent(std::string host, std::string encryptionKey, uint16_t port)
+Agent::Agent(std::string host, std::string encryptionKey, int timeoutSeconds, uint16_t port)
     : m_tftpClient(std::make_unique<TFTPClient>(host, port))
     , m_host(std::move(host))
     , m_port(port)
     , m_encryptionKey(std::move(encryptionKey))
+    , m_timeoutSeconds(timeoutSeconds)
 {
     if (m_encryptionKey.empty()) {
         LOG(WARNING) << "Encryption key is empty - packing/unpacking may not work correctly";
+    }
+    if(m_timeoutSeconds <= 0){
+        LOG(WARNING) << "Invalid timeout. Default execution timeout is using:" << kDefaultTimeoutSeconds << " seconds";
+        m_timeoutSeconds = kDefaultTimeoutSeconds;
     }
 }
 
@@ -23,6 +28,7 @@ Agent::Agent(ITFTPClient* client, std::string encryptionKey)
     , m_host("")
     , m_port(0)
     , m_encryptionKey(std::move(encryptionKey))
+    , m_timeoutSeconds(kDefaultTimeoutSeconds)
 {
     if (!client) {
         throw std::invalid_argument("TFTP client cannot be null");
@@ -69,6 +75,10 @@ bool Agent::SendResult(CommandResult result)
     return true;
 }
 
+int Agent::GetDefaultTimeoutSeconds() {
+    return kDefaultTimeoutSeconds;
+}
+
 
 void Agent::DoIteration()
 {
@@ -79,7 +89,7 @@ void Agent::DoIteration()
         return;
     }
     // using default timeout
-    CommandResult result = Executor::Execute(command);
+    CommandResult result = Executor::Execute(command, m_timeoutSeconds);
     VLOG(1) << "result.exitStatus: " << Executor::ErrorDescription(result.exitCode);
     VLOG(1) << "result.stdout: " << result.std_out; 
     VLOG(1) << "result.stderr: " << result.std_err; 

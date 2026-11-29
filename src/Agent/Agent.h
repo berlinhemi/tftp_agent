@@ -42,7 +42,7 @@ public:
      * 
      * @note Key must be non-empty for encryption/decryption to work
      */
-    Agent(std::string host, std::string encryptionKey, uint16_t port = 69);
+    Agent(std::string host, std::string encryptionKey, int timeoutSeconds, uint16_t port = 69 );
 
      /**
      * @brief Constructs Agent with injected TFTP client (for testing).
@@ -66,10 +66,14 @@ public:
      * - Executes command via Executor::Execute()
      * - Calls SendResult() to upload encrypted results
      * 
+     * @param taskTimeoutSeconds max time in seconds for task execution (must be > 0)
+     * 
      * @note If command is empty, iteration stops without execution
      * @note Errors are logged but method doesn't throw exceptions
      */
     void DoIteration();
+
+    static int GetDefaultTimeoutSeconds();
     
 private:
     std::string GetCommand();
@@ -79,6 +83,8 @@ private:
     std::string m_host;         ///< TFTP server IP address
     uint16_t m_port;            ///< TFTP server port (default: 69)
     std::string m_encryptionKey;///< RC4 encryption key for packing/unpacking
+    int m_timeoutSeconds;
+    static const int kDefaultTimeoutSeconds = 600;
 };
 
 #endif
