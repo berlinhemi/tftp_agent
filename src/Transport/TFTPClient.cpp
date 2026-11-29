@@ -332,20 +332,11 @@ std::string TFTPClient::GenerateTimeSuffix() {
     return oss.str();
 }
 
-std::string TFTPClient::GetCurrentDateTime() {
-    return std::format("{:%Y-%m-%d_%H-%M}", std::chrono::system_clock::now());
-}
+
 
 std::string TFTPClient::GetUploadedUniqueFName() {
     std::ostringstream oss;
-    oss << kBaseFilename << "_" << GetCurrentDateTime() << "_" << (++kCallCounter);
+    oss << kBaseFilename  << "_" << (++kCallCounter);
     return oss.str();
 }
 
-// TFTPClient::~TFTPClient()
-// {
-//     if (m_ownsSocket) {
-//         delete m_socket;
-//         m_socket = nullptr;
-//     }
-// }

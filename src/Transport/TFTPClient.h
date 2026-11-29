@@ -149,13 +149,13 @@ private:
     Status PutData(const std::vector<BYTE>& data);
     Status Read(std::vector<BYTE>& buffer);
     static std::string GenerateTimeSuffix();
-    static std::string GetCurrentDateTime();
 
     static inline const std::string kDownloadedDefaultFname = "input";
     static inline const std::string kUploadedDefaultFname = "output";
     static const uint8_t kHeaderSize = 4; ///< TFTP header size in bytes (RFC 1350)
     static const uint16_t kDataMaxSize = 512; ///< Maximum data payload per packet (RFC 1350)
     static inline int kCallCounter = 0;
+    // Using for uploading
     static inline std::string kBaseFilename = GenerateTimeSuffix();
 
     // shared_ptr is used to make writing tests easier
