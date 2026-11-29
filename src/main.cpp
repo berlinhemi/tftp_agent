@@ -18,13 +18,13 @@ INITIALIZE_EASYLOGGINGPP
 static void ShowHelp(const std::string program_name)
 {
     std::cout << format("\nTFTP Agent\n"
-        "Usage:   {0} -h SERVER -a ACTION [-f FNAME] \n"  
-        "\t-s: hostname\n"
+        "Usage:   {0} -h HOST -a ACTION [-f FNAME] \n"  
+        "\t-h: hostname\n"
         "\t-a: action\n"
         "\t-f: filename (optional). Default filename for GET is 'input', for PUT is 'output'\n"
         "Examples:\n"
-        "\t{0} -s 192.168.1.104 -a get \n"
-        "\t{0} -s server.com -a put -f result\n"
+        "\t{0} -h 192.168.1.104 -a get \n"
+        "\t{0} -h server.com -a put -f result\n"
         , program_name);
     
 }
@@ -50,8 +50,8 @@ int main(int argc, char **argv)
         ShowHelp(argv[0]);
 
     ArgParser arg_parser(argc, argv);
-    if(!arg_parser.cmdOptionExists("-s")){
-        LOG(ERROR) << "Option -s not found";
+    if(!arg_parser.cmdOptionExists("-h")){
+        LOG(ERROR) << "Option -h not found";
         return -1;
     }
     if(!arg_parser.cmdOptionExists("-a")){
@@ -60,7 +60,7 @@ int main(int argc, char **argv)
     }
 
     const uint16_t port = 69;
-    std::string host = arg_parser.getCmdOption("-s");
+    std::string host = arg_parser.getCmdOption("-h");
     std::string action = arg_parser.getCmdOption("-a");
     TFTPClient::RequestType request_type;
 

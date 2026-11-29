@@ -43,6 +43,50 @@ cmake --preset conan-debug  .. -DENABLE_COVERAGE=ON
 cd Debug && make
 ```
 
+
+## 🧰 Utilities
+The project ships with two helper utilities for preparing tasks and inspecting results locally.
+
+### 📦 PackerUtil
+Packs (compresses + encrypts) a local command file into a format the agent can consume.
+
+```bash
+./src/PackerUtil --key <key> --input <file> --output <file> [options]
+ 
+Required:
+  --key <key>            Encryption key (same as agent's key)
+  --input <file>         Local file with command to pack
+  --output <file>        Write packed data to this file
+
+Options:
+  --verify               Verify round-trip after packing
+  --help                 Show this help
+
+Example:
+./src/PackerUtil --key mykey123 --input task.txt --output task.packed --verify
+```
+### 📂 UnpackerUtil
+Unpacks (decrypts + decompresses) a packed file — useful for inspecting agent results or debugging.
+
+```bash
+./src/UnpackerUtil --key <key> --input <file> --output <file> [options]
+
+Required:
+  --key <key>            Encryption key (same as agent's key)
+  --input <file>         Packed file to unpack
+  --output <file>        Write unpacked data to this file
+
+Options:
+  --verify               Verify round-trip (pack(unpack(input)) == input)
+  --help                 Show this help
+
+Example:
+./src/UnpackerUtil --key mykey123 --input result.packed --output result.txt --verify
+```
+
+*Note: Both utilities must use the same --key as the agent, otherwise unpacking will fail (empty or corrupted output).*
+
+
 ## 📊 Coverage report
 ```bash
 cd Debug && make coverage
