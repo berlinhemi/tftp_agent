@@ -84,7 +84,7 @@ private:
     uint16_t m_port;            ///< TFTP server port (default: 69)
     std::string m_encryptionKey;///< RC4 encryption key for packing/unpacking
     int m_timeoutSeconds;
-    static const int kDefaultTimeoutSeconds = 600;
+    static inline const int kDefaultTimeoutSeconds = 600; // 10 min
 };
 
 #endif
