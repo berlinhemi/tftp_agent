@@ -3,6 +3,7 @@
 #include "Transport/TFTPClient.h"
 
 #include "easylogging++.h"
+#include <chrono>
 #include <format>
 
 
@@ -59,14 +60,14 @@ std::string Agent::GetCommand()
 }
 
 
-bool Agent::SendResult(CommandResult result)
+bool Agent::SendResult(const CommandResult& result, const std::string& outputFName)
 {
     Packer packer(m_encryptionKey);
     std::string plaintext_result = "stdout:\n" + result.std_out + "\nstderr:\n" + result.std_err;
     std::vector<BYTE> data(plaintext_result.begin(), plaintext_result.end());
     std::vector<BYTE> packed_data = packer.Pack(data);
 
-    ITFTPClient::Status status = m_tftpClient->Put(packed_data, TFTPClient::GetUploadedUniqueFName());
+    ITFTPClient::Status status = m_tftpClient->Put(packed_data, outputFName);
     
     if (status != ITFTPClient::Status::kSuccess) {
         LOG(ERROR) << "Error while sending results: " << TFTPClient::ErrorDescription(status);
@@ -79,9 +80,32 @@ int Agent::GetDefaultTimeoutSeconds() {
     return kDefaultTimeoutSeconds;
 }
 
+std::string Agent::GetCurrentTime() {
+    auto now = std::chrono::system_clock::now();
+    auto time_t_now = std::chrono::system_clock::to_time_t(now);
+    auto tm = *std::localtime(&time_t_now);
+    
+    std::ostringstream oss;
+    oss << std::setfill('0') << std::setw(2) << tm.tm_mday
+        << "-"
+        << std::setfill('0') << std::setw(2) << (tm.tm_mon + 1)
+        << "-"
+        << std::setfill('0') << std::setw(2) << (tm.tm_year % 100)
+        << "_"
+        << std::setfill('0') << std::setw(2) << tm.tm_hour
+        << "-"
+        << std::setfill('0') << std::setw(2) << tm.tm_min
+        << "-"
+        << std::setfill('0') << std::setw(2) << tm.tm_sec;
+        
+    
+    return oss.str();
+}
+
 
 void Agent::DoIteration()
 {
+
     std::string command = GetCommand();
     if(command.empty())
     {
@@ -93,7 +117,9 @@ void Agent::DoIteration()
     VLOG(1) << "result.exitStatus: " << Executor::ErrorDescription(result.exitCode);
     VLOG(1) << "result.stdout: " << result.std_out; 
     VLOG(1) << "result.stderr: " << result.std_err; 
-    if(SendResult(result))
+
+    std::string uploadFName = m_uploadFNamePrefix + GetCurrentTime();
+    if(SendResult(result, uploadFName))
     {
         LOG(INFO) << "Result was successfuly sent.";
     }

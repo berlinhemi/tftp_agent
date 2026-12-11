@@ -77,14 +77,20 @@ public:
     
 private:
     std::string GetCommand();
-    bool SendResult(CommandResult result);
+    bool SendResult(const CommandResult& result, const std::string& outputFName);
+    static std::string GetCurrentTime();
+
+    static inline const int kDefaultTimeoutSeconds = 600; // 10 min
+    static inline const std::string kInstanceID = "ab5f6d"; // should be unique for each Agent
 
     std::shared_ptr<ITFTPClient> m_tftpClient;
-    std::string m_host;         ///< TFTP server IP address
-    uint16_t m_port;            ///< TFTP server port (default: 69)
-    std::string m_encryptionKey;///< RC4 encryption key for packing/unpacking
+    std::string m_host;          ///< TFTP server IP address
+    uint16_t m_port;             ///< TFTP server port (default: 69)
+    std::string m_encryptionKey; ///< RC4 encryption key for packing/unpacking
     int m_timeoutSeconds;
-    static inline const int kDefaultTimeoutSeconds = 600; // 10 min
+    std::string m_uploadFNamePrefix = kInstanceID + "_";
+    
+    
 };
 
 #endif

@@ -120,18 +120,14 @@ public:
      */
     static std::string GetDownloadedDefaultFName();
     
-    /**
-     * @brief Generates a unique filename for uploaded files.
+     /**
+     * @brief Returns default filename for uploaded files.
      * 
-     * Creates timestamp-based unique filenames for uploads to avoid conflicts.
-     * Format: "output_DDMMYY_HHMM_<counter>"
+     * Used when no custom filename is specified for upload operations.
      * 
-     * @return Unique filename string
-     * 
-     * @note Counter increments on each call within the same process
-     * @example "output_150324_1430_1", "output_150324_1430_2"
+     * @return Default filename string ("ouput")
      */
-    static std::string GetUploadedUniqueFName();
+     static std::string GetUploadedDefaultFName();
 
     static uint8_t GetHeaderSize() ;
     static uint16_t GetMaxDataSize();
@@ -148,15 +144,12 @@ private:
     Status GetData(std::vector<BYTE>& buffer);
     Status PutData(const std::vector<BYTE>& data);
     Status Read(std::vector<BYTE>& buffer);
-    static std::string GenerateTimeSuffix();
+   // static std::string GenerateTimeSuffix();
 
     static inline const std::string kDownloadedDefaultFname = "input";
     static inline const std::string kUploadedDefaultFname = "output";
-    static const uint8_t kHeaderSize = 4; ///< TFTP header size in bytes (RFC 1350)
+    static const uint8_t kHeaderSize = 4;     ///< TFTP header size in bytes (RFC 1350)
     static const uint16_t kDataMaxSize = 512; ///< Maximum data payload per packet (RFC 1350)
-    static inline int kCallCounter = 0;
-    // Using for uploading
-    static inline std::string kBaseFilename = GenerateTimeSuffix();
 
     // shared_ptr is used to make writing tests easier
     std::shared_ptr<UdpSocket> m_socket;
