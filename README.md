@@ -100,15 +100,10 @@ cd Debug && make coverage
 ```
 
 ### 📝 TODO: 
- - add Inctance id for output name
+- add run example!
  - check for same commands [?]
-~ add doxygen doc-strings
-
-~ refactor according GStyle and CppGuide
 - add const to some methods
-- check arguments
 - add UdpSocket statuses (?)
-- m_received_block_id processing ?
 - run clang-tidy
 - add json-config
 
