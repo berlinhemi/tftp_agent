@@ -48,8 +48,27 @@ cd Debug && make
 2. build and install Agent on some linux-based client
 3. prepare some tasks with PackerUtil
 4. place tasks as files on tftd server 
-4. run Agent
-5. unpack results that have arrived on tftd server 
+5. run Agent
+6. unpack results that have arrived on tftd server 
+
+### Agent run examples
+
+```bash
+# Basic run: download default 'input' file from server, execute, upload result
+./src/Agent -h 192.168.1.104
+
+# Use a custom task filename on the server
+./src/Agent -h 192.168.1.104 -f command.dat
+
+# Limit task execution time to 100 seconds
+./src/Agent -h server.com -t 100
+
+# Enable verbose (debug) logging
+./src/Agent -h 192.168.1.104 -f command.dat -v
+
+# Full example: custom host, filename, timeout and verbose mode
+./src/Agent -h server.com -t 100 -f command.dat -v
+```
 
 ## 🧰 Utilities
 The project ships with two helper utilities for preparing tasks and inspecting results locally.
